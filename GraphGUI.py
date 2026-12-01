@@ -1,10 +1,9 @@
-from PySide6.QtWidgets import QApplication, QMainWindow, QHBoxLayout, QVBoxLayout, QWidget, QLabel
+from PySide6.QtWidgets import QMainWindow, QHBoxLayout, QVBoxLayout, QWidget, QLabel
 from PySide6.QtCore import QTimer, Qt
 import pyqtgraph as pg
 import sys
 from time import monotonic
 from engi1020.arduino.api import *
-from SensorRead import SensorRead
 
 class GraphGUI(QMainWindow):
     time = []
@@ -13,6 +12,9 @@ class GraphGUI(QMainWindow):
     light = []
     def __init__(self, threshold_control, sensor_read, lock):
         super().__init__()
+
+        self.setWindowTitle("Sensor Graphs")
+        
         main_layout = QVBoxLayout()
         layout = QHBoxLayout()
 
