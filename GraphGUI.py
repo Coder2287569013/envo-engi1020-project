@@ -3,6 +3,7 @@ from PySide6.QtCore import QTimer, Qt
 import pyqtgraph as pg
 import sys
 from time import monotonic
+from engi1020.arduino.api import *
 from SensorRead import SensorRead
 
 class GraphGUI(QMainWindow):
@@ -10,7 +11,7 @@ class GraphGUI(QMainWindow):
     temp = []
     humid = []
     light = []
-    def __init__(self):
+    def __init__(self, threshold_control, sensor_read, lock):
         super().__init__()
         main_layout = QVBoxLayout()
         layout = QHBoxLayout()
@@ -47,7 +48,7 @@ class GraphGUI(QMainWindow):
         widget.setLayout(main_layout)
         self.setCentralWidget(widget)
 
-        self.interval = 100
+        self.interval = 50
 
         self.data = self.plot_graph1.plot(self.time, self.temp, pen=pen)
         self.data2 = self.plot_graph2.plot(self.time, self.humid, pen=pen2)
@@ -58,6 +59,10 @@ class GraphGUI(QMainWindow):
         self.timer.timeout.connect(self.update_plot_data)
         self.timer.start()
 
+        self.threshold_control = threshold_control
+        self.sensor_read = sensor_read
+        self.lock = lock
+
     def update_plot_data(self):
         if len(self.time) > 10:
             self.time.pop(0)
@@ -65,41 +70,37 @@ class GraphGUI(QMainWindow):
             self.humid.pop(0)
             self.light.pop(0)
 
-        sensor_data = SensorRead().read_values()
+        sensor_data = self.sensor_read.read_values()
 
         self.time.append(monotonic())
         self.temp.append(sensor_data["temperature"])
         self.humid.append(sensor_data["humidity"])
         self.light.append(sensor_data["light"])
 
-        if sensor_data["distance"] < 15:
-            self.distance.setStyleSheet(
-            "color: white; font-size: 20px; font-family: Century Gothic;"
-            "font-weight: bold; border-radius: 10px; background-color: #DB0447; opacity: 0.3;")
+        with self.lock:
+            if sensor_data["distance"] < self.threshold_control.ultrasonic_threshold:
+                buzzer_frequency(5, 3000)
+                self.distance.setStyleSheet(
+                "color: white; font-size: 20px; font-family: Century Gothic;"
+                "font-weight: bold; border-radius: 10px; background-color: #DB0447; opacity: 0.3;")
 
-        elif sensor_data["distance"] < 30:
-            self.distance.setStyleSheet(
-            "color: white; font-size: 20px; font-family: Century Gothic;"
-            "font-weight: bold; border-radius: 10px; background-color: #EE7600; opacity: 0.3;")
+            elif sensor_data["distance"] < self.threshold_control.ultrasonic_threshold*2:
+                self.distance.setStyleSheet(
+                "color: white; font-size: 20px; font-family: Century Gothic;"
+                "font-weight: bold; border-radius: 10px; background-color: #EE7600; opacity: 0.3;")
 
-        else: 
-            self.distance.setStyleSheet(
-            "color: white; font-size: 20px; font-family: Century Gothic;"
-            "font-weight: bold; border-radius: 10px; background-color: #027736; opacity: 0.3;")
+            else: 
+                self.distance.setStyleSheet(
+                "color: white; font-size: 20px; font-family: Century Gothic;"
+                "font-weight: bold; border-radius: 10px; background-color: #027736; opacity: 0.3;")
 
-        self.distance.setText(f"{sensor_data["distance"]} cm")
-        self.distance.setAlignment(Qt.AlignCenter)
+            self.distance.setText(f"{sensor_data["distance"]} cm")
+            self.distance.setAlignment(Qt.AlignCenter)
+
+            buzzer_stop(5)
 
         self.data.setData(self.time, self.temp)
         self.data2.setData(self.time, self.humid)
         self.data3.setData(self.time, self.light)
-
-
-
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    main = GraphGUI()
-    main.show()
-    app.exec()
 
 
