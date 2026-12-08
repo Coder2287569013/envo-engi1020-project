@@ -1,5 +1,4 @@
 from engi1020.arduino.api import *
-from time import sleep
 
 IN1 = 8
 IN2 = 9
