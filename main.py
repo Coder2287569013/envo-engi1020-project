@@ -1,4 +1,3 @@
-#Note: we could continue using pygame for processing inputs, or switch to "keyboard" lib. - Vlad
 import sys
 import pygame
 from threading import Thread, Lock

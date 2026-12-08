@@ -30,27 +30,3 @@ class MotorSystem():
 
     def left(self):
         self.pin_vals = (1,0,0,1)
-
-# sleep(2)
-# motors.right()
-# sleep(2)
-# motors.stop()
-
-# #Turn both motors in the same direction
-# digital_write(IN1, True)
-# digital_write(IN2, False)
-# digital_write(IN3, True)
-# digital_write(IN4, False)
-# sleep(2)
-# Other direction
-# digital_write(IN1, False)
-# digital_write(IN2, True)
-# digital_write(IN3, False)
-# digital_write(IN4, True)
-# sleep(2)
-# #Stop both motors
-# digital_write(IN1, False)
-# digital_write(IN2, False)
-# digital_write(IN3, False)
-# digital_write(IN4, False)
-# #Turn Right
